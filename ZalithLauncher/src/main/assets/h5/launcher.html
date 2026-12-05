@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OPCL 2 · OpusCraft Launcher</title>
+<style>
+/* ============ OPCL 2 · ZL2（Material 3）皮肤 ============ */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#f3f6fb;--card:#ffffff;--line:#e4ebf5;--t1:#1a2231;--t2:#69747f;--t3:#9aa5b4;
+  --pri:#2f6bd8;--pri-d:#2559bd;--pri2:#e8f0fd;--on:#ffffff;--bad:#d94b4b;
+  --shadow:0 1px 2px rgba(23,43,77,.05),0 10px 26px rgba(23,43,77,.06);
+  --r:20px;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--t1);
+  font:14px/1.5 "Segoe UI","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  -webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit}
+
+/* ---------- 顶栏 ---------- */
+.zbar{height:52px;display:flex;align-items:center;gap:2px;padding:0 6px;background:var(--bg);position:relative;z-index:30}
+.zib{width:38px;height:38px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.zib:hover{background:#e7edf6}
+.zib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ztitle{font-size:15px;font-weight:600;margin:0 0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zspacer{flex:1}
+#pill-ver{display:none}
+
+/* ---------- 侧边 rail ---------- */
+.zbody{display:flex;height:calc(100% - 52px - 28px)}
+.rail{width:86px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:4px 0 8px;gap:1px;overflow-y:auto}
+.rail .item{width:72px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 0 6px;border-radius:16px;color:var(--t2);font-size:10.5px;cursor:pointer;flex:0 0 auto}
+.rail .item svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rail .item.on{background:var(--pri2);color:var(--pri);font-weight:600}
+.rail-sep{width:46px;border-top:1px dashed #cfd9e6;margin:5px 0}
+.main{flex:1;min-width:0;overflow-y:auto;padding:0 16px 14px}
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- 首页 ---------- */
+.home-wrap{display:flex;gap:16px;height:100%;align-items:stretch}
+.home-left{flex:1;min-width:0;display:grid;place-items:center;pointer-events:none}
+.home-brand{text-align:center}
+.home-brand b{display:block;font-size:46px;font-weight:800;letter-spacing:.06em;color:#c3d5ea;line-height:1.05}
+.home-brand span{display:block;margin-top:6px;font-size:11.5px;color:#9db1c8}
+.home-cards{width:368px;flex:0 0 auto;display:flex;flex-direction:column;gap:8px;padding:6px 0 4px}
+.zcard{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);display:flex;align-items:center;
+  gap:10px;padding:12px 14px}
+.acc-card{border-radius:var(--r) var(--r) 6px 6px}
+.ver-card{border-radius:6px 6px var(--r) var(--r)}
+.zacc-tap,.zver-tap{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:transparent;border:0;padding:0;
+  text-align:left;cursor:pointer}
+.zavatar{width:42px;height:42px;border-radius:14px;background:#eef3fa;display:grid;place-items:center;
+  font-size:17px;font-weight:600;color:#5a7c9e;flex:0 0 auto}
+.zacc-meta{min-width:0;flex:1}
+.zacc-meta b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zacc-meta span{display:block;font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zver-ico{width:42px;height:42px;border-radius:14px;background:#f4f8fd;display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+.zver-ico img{width:100%;height:100%;object-fit:contain}
+.zbtn{height:50px;border:0;border-radius:25px;background:var(--pri);color:#fff;font-size:15.5px;font-weight:600;
+  letter-spacing:.03em;cursor:pointer;box-shadow:0 8px 18px rgba(47,107,216,.22);margin-top:4px}
+.zbtn:hover{background:var(--pri-d)}
+.zbtn:disabled{background:#b9c7db;box-shadow:none}
+.zhint{text-align:center;font-size:11px;color:var(--t3);padding:2px 0 0}
+.zhint span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 版本选择弹层 ---------- */
+.sheet-mask{position:fixed;inset:0;background:rgba(16,24,40,.36);display:none;z-index:60;align-items:flex-end;justify-content:center}
+.sheet-mask.on{display:flex}
+.sheet{width:min(560px,94vw);max-height:74vh;background:var(--card);border-radius:24px 24px 0 0;padding:16px;
+  overflow-y:auto;box-shadow:0 -10px 34px rgba(15,35,70,.2)}
+.sheet-head{display:flex;align-items:center;margin-bottom:10px}
+.sheet-head b{font-size:15px;flex:1}
+#lp-vers .vcard{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:14px;cursor:pointer}
+#lp-vers .vcard:hover{background:#f1f6fe}
+#lp-vers .vcard.on{background:var(--pri2)}
+#lp-vers .vcard .ico{width:38px;height:38px;border-radius:10px;background:#f4f8fd;display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+#lp-vers .vcard .ico img{width:100%;height:100%;object-fit:contain}
+#lp-vers .vcard .meta b{display:block;font-size:13.5px}
+#lp-vers .vcard .meta span{font-size:11.5px;color:var(--t2)}
+
+/* ---------- 通用内容 ---------- */
+.crumb{font-size:11px;color:var(--t3);margin:2px 0 6px}
+h2{font-size:16px;font-weight:600;margin:8px 0 10px;display:flex;align-items:center;gap:8px}
+h2 .tag{font-size:10.5px;font-weight:400;color:var(--pri);background:var(--pri2);padding:2px 9px;border-radius:11px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+.btn{height:36px;padding:0 16px;border-radius:18px;border:0;background:var(--pri);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--pri-d)}
+.btn.sm{height:31px;padding:0 13px;font-size:12px}
+.btn.ghost{background:#eaf0f8;color:#3d4b5c;font-weight:500}
+.btn.ghost:hover{background:#dfe8f4}
+.btn.big{height:46px;border-radius:23px;font-size:14.5px;padding:0 20px}
+.pill{display:inline-block;font-size:11.5px;padding:3px 10px;border-radius:12px;background:#eef3fa;color:var(--t2)}
+.note{font-size:12px;color:var(--t2);line-height:1.65}
+.tip2{font-size:11.5px;color:var(--t3);line-height:1.6;margin:6px 0 0}
+.f{display:block;margin-bottom:12px}
+.f>span{display:block;font-size:12px;color:var(--t2);margin-bottom:6px}
+input,select{width:100%;height:40px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;
+  padding:0 12px;font:inherit;font-size:13px;color:var(--t1);outline:none}
+input:focus,select:focus{border-color:var(--pri)}
+input[type=file]{height:auto;border:0;padding:0;background:transparent}
+input[type=color]{height:34px;width:70px;padding:2px}
+.switch{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed #e9eff7}
+.switch>span{flex:1;font-size:13px}
+.switch small{display:block;font-size:11px;color:var(--t3);margin-top:2px}
+.toggle{width:44px;height:24px;border-radius:12px;background:#dce4ee;position:relative;cursor:pointer;flex:0 0 auto;transition:background .15s}
+.toggle::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle.on{background:var(--pri)}
+.toggle.on::after{left:22px}
+.rowset{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed #e9eff7;flex-wrap:wrap}
+.rowset .rl{font-size:12.5px;color:var(--t2);width:78px;flex:0 0 auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:var(--card);
+  font-size:12px;color:#485565;cursor:pointer}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #dde5ef;cursor:pointer}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.vcard{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;gap:12px;
+  align-items:center;cursor:pointer;border:1px solid transparent}
+.vcard:hover{border-color:#cddff5}
+.vcard .ico{width:44px;height:44px;border-radius:12px;background:#f4f8fd;display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+.vcard .ico img{width:100%;height:100%;object-fit:contain}
+.vcard .meta b{display:block;font-size:13.5px}
+.vcard .meta span{font-size:11.5px;color:var(--t2)}
+.vcard.on{background:var(--pri2)}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--t1);background:#fbfcfe}
+
+/* ---------- 账号弹窗 ---------- */
+.modal{position:fixed;inset:0;background:rgba(16,24,40,.42);display:none;z-index:70;align-items:center;justify-content:center;padding:14px}
+.modal.on{display:flex}
+.modal-box{width:min(520px,100%);max-height:88vh;overflow-y:auto;background:var(--card);border-radius:24px;padding:18px;
+  box-shadow:0 20px 50px rgba(15,35,70,.26)}
+.modal-head{display:flex;align-items:center;margin-bottom:10px}
+.modal-head b{font-size:16px;flex:1}
+.x{width:34px;height:34px;border-radius:50%;border:0;background:#eef3fa;font-size:16px;cursor:pointer;flex:0 0 auto}
+.tabs2{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.tab2{flex:0 0 auto;height:32px;line-height:32px;padding:0 14px;border-radius:16px;background:#eef3fa;font-size:12.5px;color:#4a5666;cursor:pointer;white-space:nowrap}
+.tab2.on{background:var(--pri);color:#fff;font-weight:600}
+.pane{padding-top:2px}
+.codebox{background:#f2f7fc;border-radius:14px;padding:12px;text-align:center;margin-top:10px}
+.codebox b{font-size:20px;letter-spacing:.14em;color:var(--pri)}
+.modal-foot{display:flex;gap:8px;align-items:center;margin-top:14px}
+.acc-msg{font-size:12px;color:var(--bad);margin:8px 0 0;min-height:16px}
+
+/* ---------- 官网 ---------- */
+#site-wrap{display:none}
+body.site-mode #site-wrap{display:block}
+body.site-mode #launch-wrap{display:none}
+body.site-mode .rail{display:none}
+body.site-mode .zbody{height:auto;overflow:auto}
+#site-wrap .slim{max-width:780px;margin:0 auto;text-align:center;padding:16px 0 4px}
+#site-wrap h1{font-size:32px;margin:6px 0 6px}
+#site-wrap .slim p{color:var(--t2);font-size:13px;margin:0}
+.dlrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+.shot{max-width:980px;margin:12px auto}
+.shot img{width:100%;border-radius:20px;box-shadow:var(--shadow)}
+.feats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));max-width:980px;margin:18px auto}
+.feat{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow);text-align:left}
+.feat .fi{font-size:20px}
+.feat b{display:block;margin:4px 0 5px;font-size:13.5px}
+.feat p{margin:0;font-size:12px;color:var(--t2);line-height:1.6}
+
+/* ---------- 状态条 ---------- */
+.status{height:28px;display:flex;align-items:center;gap:14px;padding:0 14px;font-size:10.5px;color:var(--t3);background:var(--bg)}
+.status .dot{width:6px;height:6px;border-radius:50%;background:#42b883;display:inline-block;margin-right:5px}
+
+/* ---------- 深色 ---------- */
+body.dark{--bg:#14171c;--card:#1c2027;--line:#2b313a;--t1:#e5e9ee;--t2:#98a2b0;--t3:#6d7987;
+  --pri:#5b93f0;--pri2:#22344c;--shadow:0 1px 2px rgba(0,0,0,.35),0 10px 26px rgba(0,0,0,.28)}
+body.dark .zbar{background:var(--bg)}
+body.dark .zib:hover{background:#232932}
+body.dark .home-brand b{color:#2c3a4c}
+body.dark .home-brand span{color:#5c6b7d}
+body.dark .zavatar,body.dark .zver-ico,body.dark .vcard .ico{background:#232932;color:#93b1cf}
+body.dark input,body.dark select,body.dark textarea{background:#161a20;color:#e5e9ee;border-color:#2b313a}
+body.dark .toggle{background:#3a4350}
+body.dark .btn.ghost{background:#252b34;color:#c6d0dc}
+body.dark .seg button{background:#1c2027;border-color:#2b313a;color:#c2ccd8}
+body.dark .tab2{background:#252b34;color:#c2ccd8}
+body.dark .x{background:#252b34;color:#cbd5e1}
+body.dark .codebox{background:#232a33}
+body.dark .rail .item.on{background:#22344c;color:#8fb8f7}
+body.dark .rail-sep{border-color:#333b46}
+body.dark .switch,body.dark .rowset{border-bottom-color:#262c34}
+body.dark #lp-vers .vcard:hover{background:#232932}
+body.dark .dlrow .btn.ghost{background:#252b34}
+
+/* ---------- 密度 / 圆角 / 动画 ---------- */
+body.d-compact .card{padding:11px}
+body.d-compact .switch,body.d-compact .rowset{padding:6px 0}
+body.d-loose .card{padding:22px}
+body.d-loose .switch,body.d-loose .rowset{padding:13px 0}
+body.r0 .card,body.r0 .zcard,body.r0 .vcard,body.r0 .home-cards .zbtn,body.r0 .sheet,body.r0 .modal-box{border-radius:0!important}
+body.r8 .card,body.r8 .zcard,body.r8 .vcard,body.r8 .sheet,body.r8 .modal-box{border-radius:8px!important}
+body.r8 .zbtn{border-radius:8px!important}
+body.noanim *{transition:none!important;animation:none!important}
+body.hasbg.blur1 .card,body.hasbg.blur1 .zcard,body.hasbg.blur1 .sheet,body.hasbg.blur1 .modal-box{backdrop-filter:blur(8px);background:rgba(255,255,255,.82)}
+body.hasbg.blur2 .card,body.hasbg.blur2 .zcard,body.hasbg.blur2 .sheet,body.hasbg.blur2 .modal-box{backdrop-filter:blur(16px);background:rgba(255,255,255,.7)}
+
+/* ---------- 手机横屏 / 小高度 ---------- */
+@media (max-height:560px){
+  .zbar{height:46px}
+  .zbody{height:calc(100% - 46px - 26px)}
+  .status{height:26px}
+  .rail{width:74px}
+  .rail .item{width:64px;padding:6px 0 5px}
+  .rail .item svg{width:21px;height:21px}
+  .home-cards{width:320px}
+  .zhint{display:none}
+  .home-brand b{font-size:34px}
+}
+@media (max-width:560px){
+  .rail{width:64px}
+  .rail .item{width:56px;font-size:9.5px}
+  .main{padding:0 10px 10px}
+  .home-cards{width:auto;flex:1}
+  .home-left{display:none}
+  .home-wrap{gap:0}
+}
+
+#v-home.on{height:100%;display:block}
+body.site-mode #v-home.on{height:auto}
+
+@media (min-width:720px){
+  .sheet-mask{align-items:center}
+  .sheet{border-radius:24px;width:520px;max-height:82vh}
+}
+@media (min-width:900px){
+  .home-cards{justify-content:center}
+}
+@media (max-height:560px){
+  .card{padding:13px;border-radius:16px}
+  h2{font-size:15px;margin:6px 0 8px}
+  .switch>span{font-size:12.5px}
+  .switch small{font-size:10.5px}
+  input,select{height:36px;font-size:12.5px}
+  .btn{height:34px}
+  .zcard{padding:10px 12px}
+  .zavatar,.zver-ico{width:38px;height:38px}
+  .zbtn{height:46px}
+}
+
+/* 下载页 / 旧组件补全 */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{padding:6px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--t2);font-size:12.5px;cursor:pointer}
+.tab.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.search{display:flex;gap:8px;margin-bottom:12px}
+.search input{flex:1;min-width:0}
+.mlist{display:grid;gap:8px}
+.mitem{display:flex;gap:12px;align-items:center;padding:10px 12px;background:var(--card);border-radius:14px;box-shadow:var(--shadow)}
+.mico{width:40px;height:40px;border-radius:10px;background:#f1f6fc;position:relative;overflow:hidden;display:grid;place-items:center;font-size:15px;color:#7d90a6;flex:0 0 auto}
+.mico img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mitem .info{flex:1;min-width:0}
+.mitem .info b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mitem .info span{display:block;color:var(--t2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;font-size:11px;color:var(--t2);background:#eef3fa;border-radius:12px;padding:3px 9px;margin:6px 6px 0 0}
+.mget{flex:0 0 auto}
+body.dark .mico{background:#242a32;color:#93a6bb}
+body.dark .chip{background:#242a32}
+body.dark .tab{background:#1c2027;border-color:#2b313a}
+body.dark .tab.on{background:var(--pri);border-color:var(--pri)}
+/* 官网模式：隐藏启动器外壳 */
+body.site-mode .zbar{display:none}
+body.site-mode .status{display:none}
+body.site-mode .zbody{height:100%}
+body.site-mode .main{padding:22px 18px 46px}
+
+</style>
+</head>
+<body>
+<header class="zbar">
+  <button class="zib" id="z-back" title="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="zib" id="z-home" title="主页"><svg viewBox="0 0 24 24"><path d="M4 11.5l8-7.5 8 7.5"/><path d="M6.5 10.5v9h11v-9"/></svg></button>
+  <h1 class="ztitle" id="z-title">游戏</h1>
+  <div class="pill" id="pill-ver">版本 —</div>
+  <div class="zspacer"></div>
+  <button class="zib" id="z-acc" title="账号"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4.2 3.6-6.2 7.5-6.2s7.5 2 7.5 6.2"/></svg></button>
+  <button class="zib" id="z-dl" title="下载"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 20h14"/></svg></button>
+  <button class="zib" id="z-set" title="设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/></svg></button>
+</header>
+
+<div class="zbody">
+  <nav class="rail" id="side">
+    <button class="item on" data-go="home"><svg viewBox="0 0 24 24"><path d="M12 3.2l8 4.4v8.8L12 20.8l-8-4.4v-8.8z"/><path d="M4 7.6l8 4.4 8-4.4"/><path d="M12 12v8.8"/></svg><span>游戏</span></button>
+    <button class="item" data-go="versions"><svg viewBox="0 0 24 24"><path d="M12 3.6l8 4.2-8 4.2-8-4.2z"/><path d="M4.4 12.2l7.6 4 7.6-4"/><path d="M4.4 16.6l7.6 4 7.6-4"/></svg><span>版本</span></button>
+    <button class="item" data-go="download"><svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="7" height="7" rx="1.6"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.6"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.6"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.6"/></svg><span>模组</span></button>
+    <button class="item" data-go="convert"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3.4-3.4"/><path d="M20 16H7l3.4 3.4"/></svg><span>转换</span></button>
+    <button class="item" data-go="upload"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M5 20h14"/></svg><span>上传</span></button>
+    <div class="rail-sep"></div>
+    <button class="item" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/></svg><span>设置</span></button>
+  </nav>
+  <main class="main">
+
+    <!-- ===== 视图：游戏（首页） ===== -->
+    <section class="view on" id="v-home">
+      <div id="launch-wrap">
+        <div class="home-wrap">
+          <div class="home-left">
+            <div class="home-brand"><b>OPCL 2</b><span>OpusCraft Launcher · 加载 OpusMC 单文件</span></div>
+          </div>
+          <div class="home-cards">
+            <div class="zcard acc-card">
+              <button class="zacc-tap" id="acc-open">
+                <div class="zavatar" id="acc-av">?</div>
+                <div class="zacc-meta"><b id="acc-name">未登录</b><span id="acc-kind">点这里添加账号</span></div>
+              </button>
+              <button class="btn sm ghost" id="acc-btn">登录</button>
+            </div>
+            <div class="zcard ver-card">
+              <button class="zver-tap" id="ver-open">
+                <div class="zver-ico" id="ver-ico">🧱</div>
+                <div class="zacc-meta"><b id="hero-name">选择版本</b><span id="hero-sub">—</span></div>
+              </button>
+              <button class="zib" id="lp-more" title="版本管理" style="width:34px;height:34px"><svg viewBox="0 0 24 24"><path d="M12 3.6l8 4.2-8 4.2-8-4.2z"/><path d="M4.4 12.2l7.6 4 7.6-4"/><path d="M4.4 16.6l7.6 4 7.6-4"/></svg></button>
+            </div>
+            <button class="zbtn" id="play-main">启动游戏</button>
+            <div class="zhint"><span id="play-hint">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="site-wrap">
+      <div class="slim">
+        <h1>OPCL 2 · OpusMC 还原增强版</h1>
+        <p>Zl2 版式 · 加载单文件 HTML · 离线 · 含音效 · 内置 0.0.5</p>
+        <div class="dlrow">
+          <a class="btn big primary" id="dl-btn" href="https://aka.doubaocdn.com/s/kD1O4uzJJZ" target="_blank" rel="noopener">下载 APK · OPCL 2 · 63 MB</a>
+          <a class="btn big ghost" id="dl-exe" href="https://aka.doubaocdn.com/s/h52UMCra2C" target="_blank" rel="noopener">下载 Windows 版 · 103 MB</a>
+        </div>
+      </div>
+      <div class="shot">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/S9cJb6H8sozUIOxRmI4cB5MPnrh" alt="OpusMC 游戏画面">
+      </div>
+      <p class="note" style="text-align:center">不是官方 Minecraft，也不是 Java 版客户端，连不进原版服务器。</p>
+
+      <div class="feats" id="site-feats">
+        <div class="feat">
+          <div class="fi">🗂</div>
+          <b>版本管理</b>
+          <p>装好之后启动器里能选版本：0.0.3 / 0.0.4 / 0.0.5 三份，也能导入本地的 HTML，或者自己填一条直链。</p>
+        </div>
+        <div class="feat">
+          <div class="fi">📦</div>
+          <b>模组下载</b>
+          <p>App 里搜 Modrinth 上的模组，点一下直接下到手机内部存储的 OpusCraftLauncher 文件夹，不用跳浏览器。</p>
+        </div>
+        <div class="feat">
+          <div class="fi">🔁</div>
+          <b>模组转换</b>
+          <p>把 Java 版的 .jar 丢进去，能拆出方块、物品和合成配方，转成游戏能跑的脚本；转完一键装进玩家模组列表。</p>
+        </div>
+        <div class="feat">
+          <div class="fi">🎨</div>
+          <b>个性化</b>
+          <p>主题色、启动器背景图、启动器图标都能换，存在本机，重开还在。</p>
+        </div>
+        <div class="feat">
+          <div class="fi">🪟</div>
+          <b>Windows 版</b>
+          <p>一个 exe 里塞了启动器和整份 0.0.5，双击就用；启动游戏会开一个干净的窗口，没有地址栏。</p>
+        </div>
+        <div class="feat">
+          <div class="fi">🎮</div>
+          <b>游戏本体</b>
+          <p>OpusMC 还原增强版 0.0.5：含音效、离线可玩、老机 WebGL1 兼容，内置 12 个自创模组和 18 个可一键安装的玩家模组。</p>
+        </div>
+      </div>
+      </div>
+    </section>
+    <section class="view" id="v-versions">
+      <div class="crumb">主页 / 版本管理</div>
+      <h2>版本列表<span class="tag" id="ver-count">0 个</span></h2>
+      <div class="grid" id="ver-list"></div>
+      <div class="card" style="margin-top:12px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input type="file" id="file-html" accept=".html,.htm" style="display:none">
+          <button class="btn ghost sm" id="btn-import">＋ 导入本地 HTML</button>
+          <button class="btn ghost sm" id="btn-reset">恢复默认列表</button>
+        </div>
+        <p class="note">导入的 HTML 只在本页面打开后有效，关掉浏览器就没了（85MB 级别的文件塞不进浏览器存储）。想要长期保留，建议放到网盘后把直链填进"设置 → 自定义版本"。</p>
+      </div>
+    </section>
+    <section class="view" id="v-download">
+      <div class="crumb">主页 / 下载</div>
+      <h2>模组与资源<span class="tag">数据来自 Modrinth</span></h2>
+      <div class="tabs" id="dl-tabs">
+        <div class="tab on" data-type="mod">模组</div>
+        <div class="tab" data-type="resourcepack">资源包</div>
+        <div class="tab" data-type="shader">光影</div>
+        <div class="tab" data-type="datapack">数据包</div>
+      </div>
+      <div class="search">
+        <input id="dl-q" placeholder="搜索模组，例如 sodium / iris / lithium">
+        <button class="btn sm" id="dl-go">搜索</button>
+      </div>
+      <div class="mlist" id="dl-list"><div class="note">正在读取…</div></div>
+      <p class="note" id="dl-note">下载页调用 Modrinth 公开接口。装 App 时点「下载到本机」会把模组直接存进手机内部存储的 OpusCraftLauncher 文件夹，不跳浏览器；网页版没有存储权限，只能看信息。</p>
+    </section>
+    <section class="view" id="v-upload">
+      <div class="crumb">主页 / 上传 · 分享</div>
+      <h2>把你的作品交上来<span class="tag">本地整理</span></h2>
+      <div class="card">
+        <p class="note" style="margin-top:0">网页版没有服务器，所以这里不做真正的“上传到云端”。它的作用是把你的包整理成一份可复制、可转发的清单，发给作者或群里就能收。</p>
+        <label class="f"><span>作品名</span><input id="up-name" placeholder="例如：红石自动化整合包"></label>
+        <label class="f"><span>类型</span>
+          <select id="up-type">
+            <option>游戏版本（HTML）</option>
+            <option>模组（js / zip）</option>
+            <option>材质包</option>
+            <option>存档</option>
+          </select>
+        </label>
+        <label class="f"><span>下载直链（网盘 / CDN）</span><input id="up-url" placeholder="https://…"></label>
+        <label class="f"><span>说明</span><input id="up-desc" placeholder="一句话介绍"></label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn sm" id="up-gen">生成清单</button>
+          <button class="btn ghost sm" id="up-copy">复制</button>
+        </div>
+        <pre id="up-out" style="display:none;white-space:pre-wrap;background:#12161b;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;color:#c9d2dc;margin-top:12px"></pre>
+      </div>
+    </section>
+    <section class="view" id="v-convert">
+      <div class="crumb">主页 / 模组转换</div>
+      <h2>Java 模组 → JS 模组<span class="tag">本地解析，不上传</span></h2>
+      <div class="card">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input type="file" id="jar-file" accept=".jar,.zip" style="display:none">
+          <button class="btn sm" id="btn-jar">选择 Java 模组 .jar</button>
+          <span class="pill" id="conv-stat">还没选文件</span>
+        </div>
+        <div id="conv-info" class="note" style="margin-top:10px"></div>
+      </div>
+      <div class="card" id="conv-out-card" style="display:none">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+          <button class="btn sm" id="conv-install">装进游戏</button>
+          <button class="btn ghost sm" id="conv-copy">复制代码</button>
+          <button class="btn ghost sm" id="conv-dl">下载 .js</button>
+          <span class="pill" id="conv-size">—</span>
+        </div>
+        <textarea id="conv-code" spellcheck="false" style="width:100%;height:260px;background:#12161b;border:1px solid var(--line);color:#c9d2dc;border-radius:8px;padding:10px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical"></textarea>
+      </div>
+      <p class="note">转换规则（说清楚，不画饼）：<br>
+        · 能转：物品、方块、<b>有序/无序合成配方</b>，名字取 zh_cn 语言文件；<br>
+        · 转不了：新贴图（引擎只有原版贴图位，自动用最接近的原版图占位）、方块实体与机械、GUI、实体、维度、mixin 逻辑；<br>
+        · 转换在本机浏览器里做，jar 不上传；生成的 .js 贴到游戏「玩家模组中心」里就能用（代码上限 400KB）。</p>
+    </section>
+    <section class="view" id="v-settings">
+      <div class="crumb">主页 / 设置</div>
+      <h2>启动设置</h2>
+      <div class="card">
+        <label class="f"><span>自定义版本直链（可留空）</span><input id="set-url" placeholder="https://aka.doubaocdn.com/s/…"></label>
+        <label class="f"><span>自定义版本名</span><input id="set-name" placeholder="例如：我改的 v15"></label>
+        <div class="switch">
+          <span>启动时新标签打开<small>关掉则在当前页用 iframe 载入（省内存但不便切回）</small></span>
+          <div class="toggle on" id="tg-newtab"></div>
+        </div>
+        <div class="switch">
+          <span>记住上次选的版本<small>存在本机 localStorage</small></span>
+          <div class="toggle on" id="tg-remember"></div>
+        </div>
+        <div class="switch">
+          <span>低画质提示<small>启动前提醒关材质包、视距降到 6</small></span>
+          <div class="toggle" id="tg-tip"></div>
+        </div>
+        <div style="margin-top:14px"><button class="btn sm" id="set-save">保存设置</button></div>
+      </div>
+      <h2 style="margin-top:18px">外观<span class="tag">手机 / 电脑通用</span></h2>
+      <div class="card">
+        <div class="rowset"><span class="rl">界面主题</span>
+          <div class="seg" id="seg-theme">
+            <button data-v="light" class="on"><span>浅色</span></button>
+            <button data-v="dark"><span>深色</span></button>
+            <button data-v="auto"><span>跟随系统</span></button>
+          </div>
+        </div>
+        <div class="rowset"><span class="rl">界面密度</span>
+          <div class="seg" id="seg-density">
+            <button data-v="compact"><span>紧凑</span></button>
+            <button data-v="normal" class="on"><span>标准</span></button>
+            <button data-v="loose"><span>宽松</span></button>
+          </div>
+        </div>
+        <div class="rowset"><span class="rl">窗口圆角</span>
+          <div class="seg" id="seg-radius">
+            <button data-v="r0"><span>直角</span></button>
+            <button data-v="r4" class="on"><span>小圆角</span></button>
+            <button data-v="r8"><span>大圆角</span></button>
+          </div>
+        </div>
+        <div class="rowset"><span class="rl">背景模糊</span>
+          <div class="seg" id="seg-blur">
+            <button data-v="blur0" class="on"><span>关闭</span></button>
+            <button data-v="blur1"><span>轻</span></button>
+            <button data-v="blur2"><span>强</span></button>
+          </div>
+        </div>
+        <div class="rowset"><span class="rl">界面动画</span>
+          <div class="seg" id="seg-anim">
+            <button data-v="anim1" class="on"><span>开</span></button>
+            <button data-v="anim0"><span>关</span></button>
+          </div>
+        </div>
+        <div class="rowset" style="border-bottom:0"><span class="rl"></span><button class="btn ghost sm" id="look-reset">恢复默认外观</button></div>
+        <p class="tip2" style="margin:8px 0 0">外观设置只存在本机，换设备不同步；背景模糊要配下面的「启动器背景图」才看得出。</p>
+      </div>
+      <h2 style="margin-top:18px">个性化<span class="tag">只影响启动器</span></h2>
+      <div class="card">
+        <div style="font-size:12px;color:var(--sub);margin-bottom:8px">主题色</div>
+        <div class="sw" id="sw-list"></div>
+        <label class="f" style="margin-top:12px"><span>自选颜色</span><input type="color" id="acc-color" value="#3f8cff"></label>
+        <label class="f"><span>启动器图标<small style="display:block;color:var(--sub)">换掉左上角那个方块，正方形图最好，会自动裁成 256×256</small></span><input type="file" accept="image/*" id="logo-input"></label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn ghost sm" id="logo-clear">恢复默认图标</button>
+          <span class="pill" id="logo-state">默认图标</span>
+        </div>
+        <label class="f"><span>启动器背景图<small style="display:block;color:var(--sub)">选一张本地图片，会压到 1600 宽再存本机</small></span><input type="file" accept="image/*" id="bg-input"></label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn ghost sm" id="bg-clear">清除背景</button>
+          <span class="pill" id="bg-state">默认背景</span>
+        </div>
+      </div>
+      <h2 style="margin-top:18px">关于</h2>
+      <div class="card" style="margin-bottom:0">
+        <p class="note" style="margin:0">OPCL 是一个纯前端的网页启动器：它管版本、管入口、管下载，真正跑游戏的是 OpusMC 那份单文件 HTML（原作者“土豆味小哲”，本作是还原增强版）。<br>它没有服务端，所以上传、账号、云同步都做不了；能做的就是本地管理和外链跳转。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="status">
+  <span><span class="dot"></span>就绪</span>
+  <span id="st-vers">版本 0</span>
+  <span id="st-sel">未选择</span>
+  <span style="flex:1"></span>
+  <span id="st-msg"></span>
+</footer>
+
+    <div class="modal" id="acc-modal">
+      <div class="modal-box">
+        <div class="modal-head"><b>登录</b><button class="x" id="acc-close">×</button></div>
+        <div class="tabs2">
+          <div class="tab2 on" data-m="offline">离线</div>
+          <div class="tab2" data-m="ms">微软</div>
+          <div class="tab2" data-m="third">第三方服务器</div>
+          <div class="tab2" data-m="code">识别码</div>
+          <div class="tab2" data-m="bili">B站</div>
+        </div>
+
+        <div class="pane" id="pane-offline">
+          <label class="f"><span>游戏内昵称</span><input id="acc-nick" maxlength="16" placeholder="例如 Steve"></label>
+          <p class="tip2">离线账号：不用联网，存档和名字都只在这台手机上。</p>
+        </div>
+
+        <div class="pane" id="pane-ms" style="display:none">
+          <p class="tip2">点下面按钮，用系统浏览器打开微软登录页，输一次验证码就完成；之后进游戏不用再登。</p>
+          <button class="btn primary sm" id="ms-go" style="width:100%;margin-top:8px">用浏览器登录微软账号</button>
+          <div class="codebox" id="ms-box" style="display:none">
+            <p class="tip2" style="margin:0 0 6px">在微软页面输入这串码</p>
+            <b id="ms-code">----</b>
+            <button class="btn ghost sm" id="ms-open" style="margin-top:10px">打开验证页</button>
+          </div>
+        </div>
+
+        <div class="pane" id="pane-third" style="display:none">
+          <label class="f"><span>服务器地址</span><input id="tp-server" placeholder="https://skin.example.com"></label>
+          <label class="f"><span>邮箱 / 用户名</span><input id="tp-user" placeholder="you@example.com"></label>
+          <label class="f"><span>密码</span><input id="tp-pass" type="password" placeholder="只存在本机，用来换登录令牌"></label>
+          <p class="tip2">外置登录（authlib / yggdrasil）：服务器认的号，皮肤和名字跟着服务器走。</p>
+          <button class="btn primary sm" id="tp-go" style="width:100%;margin-top:8px">登录第三方账号</button>
+        </div>
+
+        <div class="pane" id="pane-code" style="display:none">
+          <label class="f"><span>识别码（16 位，带不带横线都行）</span><input id="acc-code" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+          <label class="f"><span>名字（可选）</span><input id="acc-code-name" maxlength="16" placeholder="留空用默认"></label>
+          <p class="tip2">B站登录后在游戏里给的那串码；同一个码就是同一个账号。</p>
+          <button class="btn primary sm" id="code-go" style="width:100%;margin-top:8px">用识别码登录</button>
+        </div>
+
+        <div class="pane" id="pane-bili" style="display:none">
+          <p class="tip2">B站一键登录必须在 B站 App 或电脑网页里打开游戏才能用（启动器拿不到 B站的授权身份）。在启动器里请用上面的「识别码」。</p>
+          <button class="btn ghost sm" id="bili-go" style="width:100%;margin-top:8px">启动游戏，去 B站里登录</button>
+        </div>
+
+        <div class="modal-foot">
+          <button class="btn ghost sm" id="acc-out">退出登录</button>
+          <span style="flex:1"></span>
+          <button class="btn sm" id="acc-do">保存并登录</button>
+        </div>
+        <p class="acc-msg" id="acc-msg"></p>
+      </div>
+    </div>
+
+<!-- ===== 版本选择弹层 ===== -->
+<div class="sheet-mask" id="ver-sheet">
+  <div class="sheet">
+    <div class="sheet-head"><b>选择版本</b><button class="x" id="ver-sheet-x">×</button></div>
+    <div id="lp-vers"></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost sm" id="ver-manage">版本管理</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+var LS = {
+  get: function(k, d){ try{ var v = localStorage.getItem('opcl.' + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set: function(k, v){ try{ localStorage.setItem('opcl.' + k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* 原版草方块图标（16×16 像素图，内嵌，离线也能显示） */
+var GRASS_ICO = 'data:image/png;base64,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';
+
+var DEFAULT_VERSIONS = [
+  { id:'v64', builtin:true, name:'OpusMC 0.0.5 还原增强版', tag:'最新 · 含音效', size:'62.9 MB',
+    url:'https://aka.doubaocdn.com/s/rlKU21Yn5X', note:'自带模组挪进「玩家模组中心」：18 个可一键安装/卸载', icon:GRASS_ICO },
+  { id:'v63', name:'OpusMC 0.0.4 还原增强版', tag:'次新 · 含音效', size:'62.8 MB',
+    url:'https://aka.doubaocdn.com/s/u5ezBzuU14', note:'内置模组精简为 12 个自研模组', icon:GRASS_ICO },
+  { id:'v62', name:'OpusMC 0.0.3 还原增强版', tag:'第三新 · 含音效', size:'84.8 MB',
+    url:'https://aka.doubaocdn.com/s/xHUktwnM4T', note:'内置 31 个模组 · 查服务器状态 · GL1 图集修复', icon:GRASS_ICO },
+];
+
+var state = {
+  versions: DEFAULT_VERSIONS.slice(),
+  sel: LS.get('sel', 'v64'),
+  newtab: LS.get('newtab', true),
+  remember: LS.get('remember', true),
+  tip: LS.get('tip', false),
+  custom: LS.get('custom', null),
+  tab: 'mod',
+  dlList: []
+};
+
+/* ================= 工具 ================= */
+function $(s){ return document.querySelector(s); }
+function el(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function msg(t, bad){ $('#st-msg').textContent = t || ''; $('#st-msg').style.color = bad ? 'var(--bad)' : 'var(--sub)'; }
+
+/* ================= 路由 ================= */
+var views = { home:'v-home', versions:'v-versions', download:'v-download', convert:'v-convert', upload:'v-upload', settings:'v-settings' };
+function go(name){
+  if(!views[name]) name = 'home';
+  Object.keys(views).forEach(function(k){
+    $('#' + views[k]).classList.toggle('on', k === name);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#side .item'), function(it){
+    it.classList.toggle('on', it.getAttribute('data-go') === name);
+  });
+  var tabOf = { home:'home', versions:'versions', download:'download', convert:'convert', upload:'upload', settings:'settings' };
+  Array.prototype.forEach.call(document.querySelectorAll('#ptabs button'), function(b){
+    b.classList.toggle('on', b.getAttribute('data-go') === (tabOf[name] || 'home'));
+  });
+  if (window.__ztitles && $('#z-title')) $('#z-title').textContent = window.__ztitles[name] || '游戏';
+  try{ history.replaceState(null, '', '#/' + name); }catch(e){}
+  if(name === 'download' && !state.dlList.length) loadModrinth();
+}
+Array.prototype.forEach.call(document.querySelectorAll('#side .item, #ptabs button'), function(it){
+  if (it.getAttribute('data-more')) return;
+  it.addEventListener('click', function(){ go(it.getAttribute('data-go')); });
+});
+(function(){
+  var mb = document.querySelector('#ptabs button[data-more]');
+  var mm = document.getElementById('more-menu');
+  if (!mb || !mm) return;
+  function openMenu(){
+    var r = mb.getBoundingClientRect();
+    mm.style.left = Math.min(window.innerWidth - mm.offsetWidth - 8, Math.max(8, r.left)) + 'px';
+    mm.style.top = (r.bottom + 4) + 'px';
+    mm.classList.add('on');
+  }
+  mb.addEventListener('click', function(e){
+    e.stopPropagation(); mm.classList.contains('on') ? mm.classList.remove('on') : openMenu();
+  });
+  document.addEventListener('click', function(){ mm.classList.remove('on'); });
+  window.addEventListener('resize', function(){ mm.classList.remove('on'); });
+  mm.addEventListener('click', function(e){
+    e.stopPropagation();
+    var b = e.target.closest('button'); if (!b) return;
+    mm.classList.remove('on');
+    if (b.hasAttribute('data-menu-go')) go(b.getAttribute('data-menu-go'));
+  });
+})();
+(function(){
+  var vs = document.querySelector('#ver-select');
+  if (vs) vs.addEventListener('change', function(){
+    state.sel = vs.value; if (state.remember) LS.set('sel', vs.value); renderVersions(); msg('已选择 ' + vs.value);
+  });
+})();
+
+/* ================= 版本 ================= */
+function allVersions(){
+  var list = state.versions.slice();
+  if(state.custom && state.custom.url) list.unshift({ id:'custom', name: state.custom.name || '自定义版本', tag:'自定义', size:'外链', url: state.custom.url, note:'来自设置里的直链', icon:'⭐' });
+  return list;
+}
+function current(){
+  var list = allVersions();
+  for(var i=0;i<list.length;i++) if(list[i].id === state.sel) return list[i];
+  return list[0];
+}
+function renderVersions(){
+  var list = allVersions();
+  var sel = current();
+  ['#home-versions','#ver-list','#lp-vers'].forEach(function(host){
+    var box = $(host); if (!box) return; box.innerHTML = '';
+    list.forEach(function(v){
+      var c = el('div', 'vcard' + (sel && v.id === sel.id ? ' on' : '')); c.setAttribute('data-host', host);
+      var icoHtml = (/^(data:|https?:)/i.test(v.icon || '')) ? '<img src="' + v.icon + '" alt="">' : (v.icon || '🧱');
+      c.innerHTML = '<div class="ico">' + icoHtml + '</div><div class="meta"><b>' + esc(v.name) + '</b><span>' + esc(v.tag) + ' · ' + esc(v.size) + '</span></div>';
+      c.addEventListener('click', function(){ state.sel = v.id; if(state.remember) LS.set('sel', v.id); renderVersions(); msg('已选择 ' + v.name); if (host === '#ver-list') go('home'); });
+      box.appendChild(c);
+    });
+  });
+  var vs = $('#ver-select');
+  if (vs) {
+    vs.innerHTML = list.map(function (v) { return '<option value="' + esc(v.id) + '"' + (sel && v.id === sel.id ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('');
+  }
+  if ($('#ver-count')) $('#ver-count').textContent = list.length + ' 个';
+  $('#pill-ver').innerHTML = '版本：<b>' + esc((sel && sel.name) || '—') + '</b>';
+  if ($('#hero-sub')) $('#hero-sub').textContent = sel ? (sel.tag + ' · ' + sel.size) : '—';
+  if ($('#hero-size')) $('#hero-size').textContent = sel ? sel.size : '—';
+  if ($('#pcl-vnow')) { $('#pcl-vnow').textContent = sel ? sel.name : '未选择版本'; $('#pcl-vnow').setAttribute('title', sel ? sel.name : ''); }
+  if ($('#hero-name')) $('#hero-name').textContent = sel ? sel.name : '选择版本';
+  if ($('#ver-ico')) { var ic0 = (/(data:|https?:)/i.test((sel && sel.icon) || '')) ? '<img src="' + sel.icon + '" alt="">' : ((sel && sel.icon) || '🧱'); $('#ver-ico').innerHTML = ic0; }
+  if ($('#play-hint')) $('#play-hint').textContent = sel ? (sel.size + ' · ' + (sel.tag || '')) : '—';
+  if ($('#st-vers')) $('#st-vers').textContent = '版本 ' + list.length;
+  if ($('#st-sel')) $('#st-sel').textContent = sel ? sel.name : '未选择';
+}
+function launch(){
+  var v = current();
+  if(!v){ msg('没有可启动的版本', true); return; }
+  if(state.tip){ alert('低画质提示：进游戏后先关掉材质包，视距调到 6，画质预设选“流畅”。'); }
+  // App 里：交给原生壳在 WebView 里跑，不要用 iframe / 弹窗（那样是在网页里再套一层，容易卡在启动页）
+  try{
+    var isApp = !!(window.OPCLApp && OPCLApp.isApp && OPCLApp.isApp());
+    if(isApp){
+      if(v.builtin && OPCLApp.startGame){ msg('正在启动 ' + v.name + '（内置版，不联网）'); OPCLApp.startGame(); return; }
+      if(OPCLApp.startGameUrl){ msg('正在启动 ' + v.name + '（首次需下载 ' + (v.size||'') + '）'); OPCLApp.startGameUrl(v.url); return; }
+    }
+  }catch(e){}
+  if(!state.newtab){ openInFrame(v.url); return; }
+  var w = window.open(v.url, '_blank');
+  if(!w){ msg('被浏览器拦了弹窗，点“新标签打开”或允许弹窗', true); } else msg('正在启动 ' + v.name);
+}
+function openInFrame(url){
+  var mask = document.getElementById('frame-mask');
+  if(!mask){
+    mask = el('div', '', '<div style="position:fixed;inset:0;background:#000;z-index:9998"><div style="position:absolute;top:0;left:0;right:0;height:34px;background:#1b1f24;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:12px;color:#8d96a3;z-index:9999"><span>游戏载入中…（点右侧关闭）</span><span style="flex:1"></span><button style="background:#252c35;border:0;color:#cfd7e1;border-radius:6px;padding:5px 12px">关闭</button></div><iframe id="frame-game" style="position:absolute;top:34px;left:0;right:0;bottom:0;width:100%;border:0;background:#000"></iframe></div>');
+    mask.id = 'frame-mask';
+    mask.querySelector('button').addEventListener('click', function(){ mask.remove(); });
+    document.body.appendChild(mask);
+  }
+  $('#frame-game').src = url;
+}
+
+/* ================= 导入本地 HTML ================= */
+$('#btn-import').addEventListener('click', function(){ $('#file-html').click(); });
+$('#file-html').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0];
+  if(!f) return;
+  var url = URL.createObjectURL(f);
+  state.versions.unshift({ id:'local-' + Date.now(), name: f.name.replace(/\.html?$/i, ''), tag:'本地导入', size: (f.size/1048576).toFixed(1) + ' MB', url: url, note:'本次会话有效', icon:'💾' });
+  state.sel = state.versions[0].id;
+  renderVersions();
+  msg('已导入 ' + f.name);
+  e.target.value = '';
+});
+$('#btn-reset').addEventListener('click', function(){
+  state.versions = DEFAULT_VERSIONS.slice(); state.sel = 'v64'; renderVersions(); msg('已恢复默认列表');
+});
+
+/* ================= 启动 / 打开按钮 ================= */
+var _playBtn = $('#btn-play'); if (_playBtn) _playBtn.addEventListener('click', launch);
+var _newBtn = $('#btn-open-new');
+if (_newBtn) _newBtn.addEventListener('click', function(){
+  var v = current(); if(!v) return;
+  var w = window.open(v.url, '_blank');
+  if(!w) msg('弹窗被拦，允许后再试', true);
+});
+
+/* ================= 下载（Modrinth） ================= */
+Array.prototype.forEach.call(document.querySelectorAll('#dl-tabs .tab'), function(t){
+  t.addEventListener('click', function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#dl-tabs .tab'), function(x){ x.classList.remove('on'); });
+    t.classList.add('on');
+    state.tab = t.getAttribute('data-type');
+    loadModrinth();
+  });
+});
+$('#dl-go').addEventListener('click', loadModrinth);
+$('#dl-q').addEventListener('keydown', function(e){ if(e.key === 'Enter') loadModrinth(); });
+
+function loadModrinth(){
+  var q = $('#dl-q').value.trim();
+  var type = state.tab;
+  var box = $('#dl-list');
+  box.innerHTML = '<div class="note">正在读取 Modrinth…</div>';
+  var url = 'https://api.modrinth.com/v2/search?limit=12&index=relevance&facets=' +
+      encodeURIComponent('[["project_type:' + type + '"]]') + (q ? '&query=' + encodeURIComponent(q) : '');
+  fetch(url).then(function(r){
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function(j){
+    var hits = (j.hits || []);
+    state.dlList = hits;
+    if(!hits.length){ box.innerHTML = '<div class="note">这个分类下没搜到结果。</div>'; return; }
+    box.innerHTML = '';
+    hits.forEach(function(h){
+      var it = el('div', 'mitem');
+      it.innerHTML =
+        '<div class="mico"><span>' + esc((h.title || '?').slice(0,1)) + '</span>' +
+        (h.icon_url ? '<img src="' + esc(h.icon_url) + '" alt="" onerror="this.remove()">' : '') + '</div>' +
+        '<div class="info"><b>' + esc(h.title) + '</b><span>' + esc(h.description || '') .slice(0, 70) + '</span>' +
+        '<span>' + esc(h.downloads ? h.downloads.toLocaleString() : '') + ' 次下载 · ' + esc((h.author || '')) + '</span></div>' +
+        ((window.OPCLApp && window.OPCLApp.isApp && OPCLApp.isApp())
+          ? '<button class="btn sm dl-get" data-slug="' + esc(h.slug) + '" data-title="' + esc(h.title) + '">下载到本机</button>'
+          : '');
+      box.appendChild(it);
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('.dl-get'), function(btn){
+      btn.addEventListener('click', function(){ dlToPhone(btn); });
+    });
+    msg('从 Modrinth 取到 ' + hits.length + ' 条');
+  }).catch(function(e){
+    box.innerHTML = '<div class="note" style="color:#ffb340">读取失败：' + esc(e.message) + '<br>多半是这个页面所在环境连不上 Modrinth（手机网络被墙 / 接口限流）。可以换个时间再搜，或者直接用手机浏览器打开 modrinth.com 找。</div>';
+    msg('Modrinth 读取失败', true);
+  });
+}
+
+/* ================= App 内：模组下到本机 ================= */
+var dlBtnBusy = null;
+function dlToPhone(btn){
+  if (!window.OPCLApp || !OPCLApp.downloadMod) { msg('这个下载只在 App 里能用', true); return; }
+  var slug = btn.getAttribute('data-slug');
+  var title = btn.getAttribute('data-title') || slug;
+  dlBtnBusy = btn;
+  btn.textContent = '取版本…'; btn.disabled = true;
+  fetch('https://api.modrinth.com/v2/project/' + encodeURIComponent(slug) + '/version')
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(list){
+      if (!list || !list.length) throw new Error('这个项目没有可下载的版本');
+      var v = list[0], f = (v.files || [])[0];
+      if (!f || !f.url) throw new Error('最新版本没有文件');
+      var ok = OPCLApp.downloadMod(f.url, f.filename || (slug + '.jar'));
+      if (!ok) throw new Error('调用下载失败');
+      btn.textContent = '下载中…';
+      msg('开始下载 ' + title);
+    })
+    .catch(function(e){
+      btn.textContent = '下载到本机'; btn.disabled = false;
+      msg('下载失败：' + e.message, true);
+    });
+}
+window.__opclDownloadDone = function(name, path){
+  if (dlBtnBusy) { dlBtnBusy.textContent = '下载到本机'; dlBtnBusy.disabled = false; dlBtnBusy = null; }
+  if (path) msg('已存到 OpusCraftLauncher/' + String(path).split('/').pop());
+  else msg('下载失败：' + name, true);
+};
+
+/* ================= 上传清单 ================= */
+$('#up-gen').addEventListener('click', function(){
+  var n = $('#up-name').value.trim(), t = $('#up-type').value, u = $('#up-url').value.trim(), d = $('#up-desc').value.trim();
+  if(!n || !u){ msg('作品名和直链都要填', true); return; }
+  var out = '【OPCL 作品提交】\n名称：' + n + '\n类型：' + t + '\n直链：' + u + (d ? '\n说明：' + d : '') + '\n提交时间：' + new Date().toLocaleString();
+  var pre = $('#up-out'); pre.style.display = 'block'; pre.textContent = out;
+  msg('清单已生成，点“复制”发出去');
+});
+$('#up-copy').addEventListener('click', function(){
+  var txt = $('#up-out').textContent;
+  if(!txt){ msg('先点“生成清单”', true); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ msg('已复制'); }, function(){ fallbackCopy(txt); });
+  } else fallbackCopy(txt);
+});
+function fallbackCopy(txt){
+  var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); msg('已复制'); }catch(e){ msg('复制失败，手动长按选择', true); }
+  ta.remove();
+}
+
+/* ================= 设置 ================= */
+function bindToggle(id, key, cb){
+  var t = document.getElementById(id);
+  t.classList.toggle('on', !!state[key]);
+  t.addEventListener('click', function(){
+    state[key] = !state[key];
+    t.classList.toggle('on', state[key]);
+    LS.set(key, state[key]);
+    if(cb) cb();
+  });
+}
+bindToggle('tg-newtab', 'newtab');
+bindToggle('tg-remember', 'remember');
+bindToggle('tg-tip', 'tip');
+$('#set-save').addEventListener('click', function(){
+  var u = $('#set-url').value.trim(), n = $('#set-name').value.trim();
+  if(u){
+    state.custom = { url: u, name: n || '自定义版本' };
+    LS.set('custom', state.custom);
+    state.sel = 'custom'; LS.set('sel', 'custom');
+    renderVersions();
+    msg('自定义版本已加入列表');
+  } else {
+    state.custom = null; LS.set('custom', null);
+    if(state.sel === 'custom'){ state.sel = 'v64'; LS.set('sel', 'v64'); }
+    renderVersions(); msg('已清空自定义版本');
+  }
+});
+
+
+/* ================= 模组转换：Java jar → OpusMC JS ================= */
+var CONV_TEX = [
+  ['planks','oak_planks'], ['log','oak_log'], ['leaves','oak_leaves'], ['wood','oak_planks'],
+  ['wool','white_wool'], ['cloth','white_wool'], ['carpet','white_wool'], ['glass','glass'],
+  ['iron','iron_block'], ['gold','gold_block'], ['copper','copper_block'], ['diamond','diamond_block'],
+  ['emerald','emerald_block'], ['brick','bricks'], ['stone','stone'], ['cobble','cobblestone'],
+  ['sand','sand'], ['dirt','dirt'], ['gravel','gravel'], ['clay','clay'],
+  ['nether','netherrack'], ['quartz','quartz_block'], ['obsidian','obsidian'], ['ice','packed_ice']
+];
+function convTex(name){
+  var n = String(name || '').toLowerCase();
+  for (var i = 0; i < CONV_TEX.length; i++) if (n.indexOf(CONV_TEX[i][0]) >= 0) return CONV_TEX[i][1];
+  return 'stone';
+}
+function convTag(tag){
+  var t = String(tag || '').split(':').pop();
+  if (/planks/.test(t)) return 'oak_planks';
+  if (/logs|wood/.test(t)) return 'oak_log';
+  if (/wool/.test(t)) return 'white_wool';
+  if (/glass/.test(t)) return 'glass';
+  if (/stone|cobble/.test(t)) return 'stone';
+  return 'stone';
+}
+function safeId(s){ return String(s || 'mod').toLowerCase().replace(/[^a-z0-9_]/g, '').replace(/^[^a-z]+/, '') || 'mod'; }
+
+async function convParse(file, onStep){
+  if (!window.JSZip) throw new Error('JSZip 没加载成功（这一页需要联网一次）');
+  var zip = await JSZip.loadAsync(file);
+  var names = Object.keys(zip.files).filter(function(n){ return !zip.files[n].dir; });
+  async function rj(n){ try{ var f = zip.file(n); return f ? JSON.parse(await f.async('string')) : null; }catch(e){ return null; } }
+  async function rt(n){ try{ var f = zip.file(n); return f ? await f.async('string') : null; }catch(e){ return null; } }
+
+  onStep('读取模组信息…');
+  var fm = await rj('fabric.mod.json') || await rj('quilt.mod.json');
+  var toml = await rt('META-INF/mods.toml');
+  var ns = (fm && (fm.id || fm.modid)) || '';
+  if (!ns && toml) { var m = toml.match(/modId\s*=\s*["']([^"']+)["']/); if (m) ns = m[1]; }
+  if (!ns) { var d = names.filter(function(n){ return /^data\/[^/]+\//.test(n); })[0]; if (d) ns = d.split('/')[1]; }
+  if (!ns) throw new Error('认不出模组 id（可能不是 Fabric/Forge 模组）');
+
+  var name = (fm && (fm.name || fm.id)) || ns;
+  var version = (fm && fm.version) || '';
+  onStep('读语言文件…');
+  var lang = await rj('assets/' + ns + '/lang/zh_cn.json') || await rj('assets/' + ns + '/lang/en_us.json') || {};
+
+  var blockNames = names.filter(function(n){ return n.indexOf('assets/' + ns + '/blockstates/') === 0 && /\.json$/.test(n); })
+    .map(function(n){ return n.split('/').pop().replace('.json', ''); });
+  var itemNames = names.filter(function(n){ return n.indexOf('assets/' + ns + '/models/item/') === 0 && /\.json$/.test(n); })
+    .map(function(n){ return n.split('/').pop().replace('.json', ''); });
+  var texCount = names.filter(function(n){ return n.indexOf('assets/' + ns + '/textures/') === 0 && /\.png$/.test(n); }).length;
+  var recipeFiles = names.filter(function(n){ return /^data\/[^/]+\/(recipe|recipes)\/.*\.json$/.test(n) && n.indexOf('/advancement/') < 0; });
+
+  var blocks = blockNames.slice(0, 300).map(function(b){
+    var key = 'conv_' + safeId(ns) + '_' + safeId(b);
+    var cn = lang['block.' + ns + '.' + b] || lang['block.' + ns + '.' + b.replace(/_/g, ' ')] || b;
+    return { key: key, cn: cn, tex: convTex(b) };
+  });
+  var itemsOnly = itemNames.filter(function(i){ return blockNames.indexOf(i) < 0; }).slice(0, 400).map(function(i){
+    var key = 'conv_' + safeId(ns) + '_' + safeId(i);
+    var cn = lang['item.' + ns + '.' + i] || i;
+    return { key: key, cn: cn, tex: convTex(i) };
+  });
+
+  onStep('读合成配方（' + recipeFiles.length + ' 个文件）…');
+  function mapItem(id){ var raw = String(id || ''); var k = raw.split(':').pop(); return raw.indexOf(ns + ':') === 0 ? 'conv_' + safeId(ns) + '_' + safeId(k) : k; }
+  var recipes = [], skipped = {};
+  for (var i = 0; i < recipeFiles.length && i < 500; i++) {
+    var j = await rj(recipeFiles[i]);
+    if (!j || !j.type) { skipped['解析失败'] = (skipped['解析失败'] || 0) + 1; continue; }
+    var t = String(j.type).replace('minecraft:', '');
+    if (t === 'crafting_shaped' && j.pattern && j.key && j.result && (j.result.item || j.result.id)) {
+      var keys = {}, ok = true;
+      Object.keys(j.key).forEach(function(c){
+        var v = j.key[c] || {};
+        if (v.item) keys[c] = mapItem(v.item);
+        else if (v.tag) keys[c] = convTag(v.tag);
+        else ok = false;
+      });
+      if (!ok) { skipped['tag 无法展开'] = (skipped['tag 无法展开'] || 0) + 1; continue; }
+      var pat = convTrimPattern(j.pattern.slice());
+      recipes.push({ type:'shaped', result: mapItem(j.result.item || j.result.id), count: j.result.count || 1, pattern: pat, keys: keys, w: pat[0].length, h: pat.length });
+    } else if (t === 'crafting_shapeless' && j.ingredients && j.result && (j.result.item || j.result.id)) {
+      var ing = [], ok2 = true;
+      j.ingredients.forEach(function(x){
+        if (x.item) ing.push(mapItem(x.item));
+        else if (x.tag) ing.push(convTag(x.tag));
+        else if (Array.isArray(x)) { x.some(function(y){ if (y.item) { ing.push(mapItem(y.item)); return true; } if (y.tag) { ing.push(convTag(y.tag)); return true; } return false; }); }
+        else ok2 = false;
+      });
+      if (!ok2) { skipped['材料无法识别'] = (skipped['材料无法识别'] || 0) + 1; continue; }
+      recipes.push({ type:'shapeless', result: mapItem(j.result.item || j.result.id), count: j.result.count || 1, ing: ing });
+    } else {
+      skipped[t] = (skipped[t] || 0) + 1;
+    }
+  }
+
+  return { ns: ns, name: name, version: version, file: file.name, lang: Object.keys(lang).length,
+           blocks: blocks, items: itemsOnly, recipes: recipes, skipped: skipped, texCount: texCount, recipeFiles: recipeFiles.length };
+}
+
+function convTrimPattern(pattern){
+  var rows = pattern.slice();
+  // 去掉全空行
+  while (rows.length && rows[0].replace(/ /g, '') === '') rows.shift();
+  while (rows.length && rows[rows.length - 1].replace(/ /g, '') === '') rows.pop();
+  // 去掉全空列
+  var w = rows.length ? rows[0].length : 0;
+  var colEmpty = true;
+  while (colEmpty && w > 0) {
+    colEmpty = true;
+    for (var i = 0; i < rows.length; i++) if (rows[i][0] !== ' ') { colEmpty = false; break; }
+    if (colEmpty) { rows = rows.map(function(r){ return r.slice(1); }); w--; }
+  }
+  colEmpty = true;
+  while (colEmpty && w > 0) {
+    colEmpty = true;
+    for (var j = 0; j < rows.length; j++) if (rows[j][w - 1] !== ' ') { colEmpty = false; break; }
+    if (colEmpty) { rows = rows.map(function(r){ return r.slice(0, w - 1); }); w--; }
+  }
+  return rows;
+}
+
+function convBuild(info){
+  var L = [];
+  var J = function(x){ return JSON.stringify(x); };
+  L.push("// 由 OPCL 自动转换：Java 模组 " + info.name + " " + (info.version || '') + "（" + info.file + "）");
+  L.push("// 能转：方块 / 物品 / 有序·无序合成配方。新贴图用原版最接近的图占位；方块实体、GUI、实体、维度、mixin 转不了。");
+  L.push("'use strict';");
+  L.push("OpusMC.code('conv_" + safeId(info.ns) + "', function (api) {");
+  L.push("  let built = false;");
+  L.push("  function build() {");
+  L.push("    if (built) return;");
+  L.push("    const R = api.raw;");
+  L.push("    if (!R || !R.BLOCKS || !R.ITEMS || !R.ITEM_KEY) throw new Error('引擎的数据还没就绪');");
+  L.push("    const B = R.BLOCKS, ITEMS = R.ITEMS, IK = R.ITEM_KEY, BID = R.BID || (R.BID = {});");
+  L.push("    const tex = (k) => { try { return typeof T === 'function' ? T(k) : undefined; } catch (e) { return undefined; } };");
+  L.push("    let fails = 0;");
+  L.push("    const safe = (fn) => { try { fn(); } catch (e) { fails++; } };");
+  L.push("");
+  L.push("    // 方块：" + info.blocks.length + " 个（贴图按名字借用原版）");
+  L.push("    const BL = " + J(info.blocks.map(function(b){ return [b.key, b.cn, b.tex]; })) + ";");
+  L.push("    BL.forEach(([key, cn, tk]) => safe(() => {");
+  L.push("      if (BID[key] !== undefined) return;");
+  L.push("      let id = 0; while (B[id] !== undefined) id++;");
+  L.push("      const t = tex(tk);");
+  L.push("      B[id] = { key, cn, id, kind: 'cube', tex: [t, t, t, t, t, t], particle: t, hardness: 2.5, tool: 'pickaxe', needsTool: true, sound: 'stone' };");
+  L.push("      BID[key] = id; IK[key] = id;");
+  L.push("      if (ITEMS[id] === undefined) ITEMS[id] = { id, key, cn, stack: 64, tex: t, block: id };");
+  L.push("    }));");
+  L.push("");
+  L.push("    // 物品：" + info.items.length + " 个");
+  L.push("    const IL = " + J(info.items.map(function(i){ return [i.key, i.cn, i.tex]; })) + ";");
+  L.push("    IL.forEach(([key, cn, tk]) => safe(() => {");
+  L.push("      if (IK[key] !== undefined) return;");
+  L.push("      let id = 0; while (ITEMS[id] !== undefined) id++;");
+  L.push("      ITEMS[id] = { id, key, cn, stack: 64, tex: tex(tk) }; IK[key] = id;");
+  L.push("    }));");
+  L.push("");
+  L.push("    // 配方：" + info.recipes.length + " 条");
+  L.push("    const RC = " + J(info.recipes) + ";");
+  L.push("    RC.forEach((r) => safe(() => {");
+  L.push("      if (r.type === 'shaped') shaped(r.result, r.count, r.pattern, r.keys);");
+  L.push("      else shapeless(r.result, r.count, r.ing);");
+  L.push("    }));");
+  L.push("    built = true;");
+  L.push("    api.message('" + info.name.replace(/'/g, '') + " · 转换版已装载：方块 " + info.blocks.length + " / 物品 " + info.items.length + " / 配方 " + info.recipes.length + "（失败 ' + fails + '）', '#80FF80');");
+  L.push("  }");
+  L.push("  try { build(); } catch (e) { /* 引擎还没就绪，等进世界再建 */ }");
+  L.push("  api.on('worldLoad', () => { try { build(); } catch (e) { api.message('" + info.name.replace(/'/g, '') + " 转换版加载失败：' + e.message, '#FF8080'); } });");
+  L.push("});");
+  return L.join('\n');
+}
+
+async function convRun(file){
+  var info = $('#conv-info'), stat = $('#conv-stat');
+  stat.textContent = '解析中…';
+  try {
+    var r = await convParse(file, function(t){ info.innerHTML = '<span>' + esc(t) + '</span>'; });
+    var skippedTxt = Object.keys(r.skipped).map(function(k){ return k + ' ×' + r.skipped[k]; }).join('，') || '无';
+    info.innerHTML =
+      '<div><b>' + esc(r.name) + '</b> ' + esc(r.version) + '　模块 id：' + esc(r.ns) + '　语言条数：' + r.lang + '</div>' +
+      '<div>方块 ' + r.blocks.length + ' 个 · 物品 ' + r.items.length + ' 个 · 合成配方 ' + r.recipes.length + ' 条（共 ' + r.recipeFiles + ' 个配方文件）</div>' +
+      '<div style="color:#ffb340">转不了的：' + esc(skippedTxt) + '</div>' +
+      '<div style="color:#ffb340">新贴图 ' + r.texCount + ' 张：引擎没有新增贴图通道，已按名字用原版图占位</div>';
+    var code = convBuild(r);
+    window.__convName = r.name + ' 转换';
+    $('#conv-code').value = code;
+    $('#conv-size').textContent = (code.length / 1024).toFixed(1) + ' KB';
+    $('#conv-out-card').style.display = 'block';
+    stat.textContent = '转换完成';
+    if (code.length > 380 * 1024) msg('代码超过 380KB，游戏里可能贴不进去，建议只转小模组', true);
+    else msg('转换完成，复制到游戏「玩家模组中心」里粘贴即可');
+  } catch (e) {
+    stat.textContent = '失败';
+    info.innerHTML = '<span style="color:#ff8a8a">' + esc(e.message || e) + '</span>';
+    $('#conv-out-card').style.display = 'none';
+  }
+}
+
+(function hookConv(){
+  var b = $('#btn-jar'), f = $('#jar-file');
+  if (!b || !f) return;
+  b.addEventListener('click', function(){ f.click(); });
+  f.addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if (file) convRun(file);
+    e.target.value = '';
+  });
+  $('#conv-copy').addEventListener('click', function(){
+    var t = $('#conv-code').value;
+    if (!t) return;
+    if (window.OPCLApp && OPCLApp.copyText) { OPCLApp.copyText(t); msg('已复制'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ msg('已复制'); }, function(){ fallbackCopy(t); });
+    else fallbackCopy(t);
+  });
+  $('#conv-dl').addEventListener('click', function(){
+    var t = $('#conv-code').value; if (!t) return;
+    var blob = new Blob([t], { type: 'text/javascript' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'conv_mod.js';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
+})();
+
+
+/* ================= 官网模式：只留介绍，侧栏与各功能入口全部收起 ================= */
+(function(){
+  try {
+    var isApp = !!(window.OPCLApp && window.OPCLApp.isApp && OPCLApp.isApp());
+    var isDesktopExe = location.host === 'opcl.local';
+    var isSite = (location.protocol === 'http:' || location.protocol === 'https:') && !isDesktopExe && !isApp;
+    if (!isSite) return;
+    document.body.classList.add('site-mode');
+    // 侧栏藏掉后，视图切换按钮全部失效：留住的是首页那一屏 + 下面的介绍
+    var view = document.getElementById('v-home');
+    if (view) view.classList.add('on');
+  } catch (e) { }
+})();
+
+/* ================= App 内：把「下载 APK」换成启动内置游戏 ================= */
+(function(){
+  try {
+    var onAndroid = !!(window.OPCLApp && window.OPCLApp.isApp && OPCLApp.isApp());
+    var onDesktop = location.host === 'opcl.local';
+    var exeBtn = document.getElementById('dl-exe');
+    if (exeBtn && (onAndroid || onDesktop || location.protocol === 'file:')) exeBtn.style.display = 'none';
+    if (!(onAndroid || onDesktop)) return;
+    // 版本角标：截图发过来就能确认装的是哪一版
+    try {
+      if (onAndroid && window.OPCLApp && OPCLApp.appVersion) {
+        var tag = document.createElement('div');
+        tag.textContent = 'OPCL ' + OPCLApp.appVersion() + (OPCLApp.webviewVersion ? ' · 内核 ' + OPCLApp.webviewVersion() : '');
+        tag.style.cssText = 'position:fixed;right:10px;bottom:8px;z-index:9999;font:11px/1.6 monospace;color:#7d8794;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:6px;pointer-events:none';
+        document.body.appendChild(tag);
+      }
+    } catch (e) { }
+    var a = document.querySelector('#v-home #dl-btn');
+    if (!a) return;
+    var b = document.createElement('button');
+    b.className = 'btn big'; b.textContent = '▶ 启动游戏';
+    b.addEventListener('click', launch);
+    a.parentNode.replaceChild(b, a);
+  } catch (e) { }
+})();
+
+
+/* ================= 个性化：主题色 / 背景图 ================= */
+var THEME_COLORS = ['#3f8cff', '#22c55e', '#f97316', '#ef4444', '#a855f7', '#14b8a6', '#eab308', '#64748b'];
+function applyAccent(c){
+  if (!c) return;
+  try {
+    document.documentElement.style.setProperty('--acc', c);
+    document.documentElement.style.setProperty('--acc2', c);
+    LS.set('acc', c);
+    var inp = $('#acc-color'); if (inp) inp.value = c.length === 7 ? c : '#3f8cff';
+    var sw = document.querySelectorAll('#sw-list i');
+    for (var i = 0; i < sw.length; i++) sw[i].classList.toggle('on', sw[i].getAttribute('data-c') === c);
+  } catch (e) { }
+}
+function applyLogo(url){
+  try {
+    var cube = document.querySelector('.logo .cube'); if (!cube) return;
+    if (url) {
+      cube.style.backgroundImage = 'url("' + url + '")';
+      cube.classList.add('img');
+      if ($('#logo-state')) $('#logo-state').textContent = '自定义图标';
+    } else {
+      cube.style.backgroundImage = '';
+      cube.classList.remove('img');
+      if ($('#logo-state')) $('#logo-state').textContent = '默认图标';
+    }
+  } catch (e) { }
+}
+function applyBg(dataUrl){
+  try {
+    if (dataUrl) {
+      document.documentElement.style.setProperty('--bgimg', 'url("' + dataUrl + '")');
+      document.body.classList.add('hasbg');
+      if ($('#bg-state')) $('#bg-state').textContent = '自定义背景';
+    } else {
+      document.documentElement.style.removeProperty('--bgimg');
+      document.body.classList.remove('hasbg');
+      if ($('#bg-state')) $('#bg-state').textContent = '默认背景';
+    }
+  } catch (e) { }
+}
+(function initPers(){
+  var swBox = $('#sw-list');
+  if (swBox) {
+    THEME_COLORS.forEach(function(c){
+      var i = el('i'); i.setAttribute('data-c', c); i.style.background = c;
+      i.addEventListener('click', function(){ applyAccent(c); msg('主题色已换成 ' + c); });
+      swBox.appendChild(i);
+    });
+  }
+  var acc = LS.get('acc', '');
+  if (acc) applyAccent(acc);
+  else if (swBox && swBox.children[0]) swBox.children[0].classList.add('on');
+
+  var inp = $('#acc-color');
+  if (inp) inp.addEventListener('input', function(){ applyAccent(inp.value); });
+
+  var logoIn = $('#logo-input');
+  if (logoIn) logoIn.addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var N = 256, cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+          var cx = cv.getContext('2d');
+          var s0 = Math.min(img.width, img.height);
+          cx.drawImage(img, (img.width - s0) / 2, (img.height - s0) / 2, s0, s0, 0, 0, N, N);
+          var url = cv.toDataURL('image/png');
+          if (url.length > 260 * 1024) { url = cv.toDataURL('image/jpeg', 0.85); }
+          if (url.length > 400 * 1024) { msg('这张图压不下来，换一张简单的', true); return; }
+          LS.set('logo', url); applyLogo(url); msg('启动器图标已换上');
+        } catch (err) { msg('处理这张图失败了', true); }
+      };
+      img.onerror = function(){ msg('读不了这张图', true); };
+      img.src = String(r.result || '');
+    };
+    r.onerror = function(){ msg('读文件失败', true); };
+    r.readAsDataURL(f);
+    e.target.value = '';
+  });
+
+  var logoClear = $('#logo-clear');
+  if (logoClear) logoClear.addEventListener('click', function(){
+    try { localStorage.removeItem('opcl.logo'); } catch (e) { }
+    applyLogo(null); msg('图标已恢复默认');
+  });
+
+  var savedLogo = LS.get('logo', '');
+  if (savedLogo) applyLogo(savedLogo);
+
+  var bgIn = $('#bg-input');
+  if (bgIn) bgIn.addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var w = img.width, h = img.height, max = 1600;
+          if (w > max) { h = Math.round(h * max / w); w = max; }
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          var url = cv.toDataURL('image/jpeg', 0.82);
+          if (url.length > 3.2 * 1024 * 1024) { msg('这张图还是太大，换小一点的', true); return; }
+          LS.set('bg', url); applyBg(url); msg('背景图已换上');
+        } catch (err) { msg('处理这张图失败了', true); }
+      };
+      img.onerror = function(){ msg('读不了这张图', true); };
+      img.src = String(r.result || '');
+    };
+    r.onerror = function(){ msg('读文件失败', true); };
+    r.readAsDataURL(f);
+    e.target.value = '';
+  });
+
+  var bgClear = $('#bg-clear');
+  if (bgClear) bgClear.addEventListener('click', function(){
+    try { localStorage.removeItem('opcl.bg'); } catch (e) { }
+    applyBg(null); msg('背景已恢复默认');
+  });
+
+  var saved = LS.get('bg', '');
+  if (saved) applyBg(saved);
+})();
+
+/* ================= 外观设置 ================= */
+var LOOK = {
+  theme: LS.get('look.theme', 'light'),
+  density: LS.get('look.density', 'normal'),
+  radius: LS.get('look.radius', 'r4'),
+  blur: LS.get('look.blur', 'blur0'),
+  anim: LS.get('look.anim', 'anim1')
+};
+function lookApply(){
+  var b = document.body;
+  b.classList.remove('dark', 'light');
+  var th = LOOK.theme;
+  if (th === 'auto') {
+    var sysDark = false;
+    try { sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { }
+    th = sysDark ? 'dark' : 'light';
+  }
+  b.classList.add(th);
+  b.classList.remove('d-compact', 'd-loose', 'r0', 'r4', 'r8', 'blur0', 'blur1', 'blur2', 'noanim', 'anim');
+  if (LOOK.density === 'compact') b.classList.add('d-compact');
+  else if (LOOK.density === 'loose') b.classList.add('d-loose');
+  b.classList.add(LOOK.radius);
+  b.classList.add(LOOK.blur);
+  b.classList.add(LOOK.anim === 'anim0' ? 'noanim' : 'anim');
+  ['seg-theme|theme', 'seg-density|density', 'seg-radius|radius', 'seg-blur|blur', 'seg-anim|anim'].forEach(function (pair) {
+    var id = pair.split('|')[0], key = pair.split('|')[1];
+    var box = document.querySelector('#' + id); if (!box) return;
+    var want = key === 'anim' ? (LOOK.anim === 'anim0' ? 'anim0' : 'anim1') : LOOK[key];
+    var btns = box.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-v') === want);
+  });
+}
+function lookSet(key, val){
+  LOOK[key] = val;
+  LS.set('look.' + key, val);
+  lookApply();
+}
+(function initLook(){
+  var map = { 'seg-theme': 'theme', 'seg-density': 'density', 'seg-radius': 'radius', 'seg-blur': 'blur', 'seg-anim': 'anim' };
+  Object.keys(map).forEach(function (id) {
+    var box = document.querySelector('#' + id); if (!box) return;
+    box.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('button') : null;
+      if (!t || !box.contains(t)) return;
+      lookSet(map[id], t.getAttribute('data-v'));
+    });
+  });
+  var rb = document.querySelector('#look-reset');
+  if (rb) rb.addEventListener('click', function(){
+    ['theme','density','radius','blur','anim'].forEach(function(k){ try{ localStorage.removeItem('opcl.look.'+k); }catch(e){} });
+    LOOK.theme='light';LOOK.density='normal';LOOK.radius='r4';LOOK.blur='blur0';LOOK.anim='anim1';
+    lookApply(); msg('外观已恢复默认');
+  });
+  lookApply();
+  try {
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var h = function () { if (LOOK.theme === 'auto') lookApply(); };
+      if (mq.addEventListener) mq.addEventListener('change', h); else if (mq.addListener) mq.addListener(h);
+    }
+  } catch (e) { }
+})();
+
+
+/* ================= 模组转换 → 一键装进游戏 ================= */
+function convInstallToGame(){
+  var code = $('#conv-code').value;
+  if (!code) return;
+  var name = window.__convName || '转换模组';
+  if (window.OPCLApp && window.OPCLApp.installMod) {
+    try {
+      var ok = OPCLApp.installMod(name, code);
+      msg(ok ? ('已装进游戏：' + name + '，进游戏就能在玩家模组里看到') : ('装进游戏失败，改用复制代码'), !ok);
+    } catch (e) { msg('装进游戏失败：' + e.message, true); }
+    return;
+  }
+  // 网页版：碰不到游戏的存储，只能复制
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code);
+    else fallbackCopy(code);
+  } catch (e) { }
+  msg('网页版写不进游戏，代码已复制：打开游戏 → 玩家模组中心 → 粘贴代码');
+}
+(function hookInstallBtn(){
+  var b = $('#conv-install'); if (!b) return;
+  b.addEventListener('click', convInstallToGame);
+})();
+
+
+/* ================= 账号（启动器 ⇄ 游戏） ================= */
+var ACC_KEY = 'opcl.account';
+function accNorm(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function accLoad() { try { return JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); } catch (e) { return null; } }
+function accPush(o) {
+  try { if (o) localStorage.setItem(ACC_KEY, JSON.stringify(o)); else localStorage.removeItem(ACC_KEY); } catch (e) { }
+  try { if (window.OPCLApp && OPCLApp.setAccount) OPCLApp.setAccount(o ? JSON.stringify(o) : ''); } catch (e) { }
+}
+function accHost(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''); }
+function accRender() {
+  var a = accLoad();
+  var nm = document.getElementById('acc-name'), kd = document.getElementById('acc-kind');
+  var av = document.getElementById('acc-av'), pl = document.getElementById('pill-acc'), bt = document.getElementById('acc-btn');
+  if (!nm) return;
+  var head = '', kind = '', icon = '?';
+  if (a && a.mode === 'ms' && a.name) { head = '微软'; kind = '微软账号 · 皮肤与装饰已解锁'; icon = 'M'; }
+  else if (a && a.mode === 'third' && a.name) { head = '第三方'; kind = '第三方服务器 · ' + accHost(a.server); icon = String(a.name).slice(0, 1).toUpperCase(); }
+  else if (a && a.mode === 'code' && a.name) { head = '识别码'; kind = '识别码账户 · 本机'; icon = String(a.name).slice(0, 1).toUpperCase(); }
+  else if (a && a.mode === 'offline' && a.name) { head = '离线'; kind = '离线昵称 · 只在本机'; icon = String(a.name).slice(0, 1).toUpperCase(); }
+  else if (a && a.mode === 'author' && a.name) { head = '作者'; kind = '作者账号 · 识别码登录'; icon = '作'; }
+  if (!head) {
+    nm.textContent = '未登录'; kd.textContent = '点「登录」选账号方式'; av.textContent = '?';
+    if (pl) pl.style.display = 'none';
+    if (bt) bt.textContent = '登录';
+    return;
+  }
+  nm.textContent = a.name; kd.textContent = kind; av.textContent = icon;
+  if (pl) { pl.style.display = ''; pl.innerHTML = '<b>' + head + '</b> · ' + a.name; }
+  if (bt) bt.textContent = '切换';
+}
+(function hookAccount() {
+  var modal = document.getElementById('acc-modal');
+  var msgEl = document.getElementById('acc-msg');
+  var mode = 'offline';
+  function say(t) { if (msgEl) msgEl.textContent = t || ''; }
+  function close() { if (modal) modal.classList.remove('on'); try { if (OPCLApp && OPCLApp.msCancel) OPCLApp.msCancel(); } catch (e) { } }
+  function setMode(m) {
+    mode = m;
+    var t = document.querySelectorAll('#acc-modal .tab2');
+    for (var i = 0; i < t.length; i++) t[i].classList.toggle('on', t[i].getAttribute('data-m') === m);
+    var panes = ['offline', 'ms', 'third', 'code', 'bili'];
+    for (var j = 0; j < panes.length; j++) {
+      var p = document.getElementById('pane-' + panes[j]);
+      if (p) p.style.display = (panes[j] === m ? '' : 'none');
+    }
+    var doBtn = document.getElementById('acc-do');
+    if (doBtn) doBtn.style.display = (m === 'offline' || m === 'code') ? '' : 'none';
+    say('');
+  }
+  function open() {
+    var a = accLoad();
+    say('');
+    var msBox = document.getElementById('ms-box'); if (msBox) msBox.style.display = 'none';
+    if (a && a.mode === 'offline') { var n1 = document.getElementById('acc-nick'); if (n1) n1.value = a.name || ''; setMode('offline'); }
+    else if (a && a.mode === 'code') { var c1 = document.getElementById('acc-code'); if (c1) c1.value = String(a.code || '').replace(/(.{4})(?=.)/g, '$1-'); var n2 = document.getElementById('acc-code-name'); if (n2) n2.value = a.name || ''; setMode('code'); }
+    else if (a && a.mode === 'ms') { setMode('ms'); }
+    else if (a && a.mode === 'third') { var s1 = document.getElementById('tp-server'); if (s1) s1.value = a.server || ''; var u1 = document.getElementById('tp-user'); if (u1) u1.value = a.name || ''; setMode('third'); }
+    else setMode('offline');
+    if (modal) modal.classList.add('on');
+    accRender();
+  }
+  var bt = document.getElementById('acc-btn'); if (bt) bt.addEventListener('click', open);
+  var cl = document.getElementById('acc-close'); if (cl) cl.addEventListener('click', close);
+  if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+  var tabs = document.querySelectorAll('#acc-modal .tab2');
+  for (var j = 0; j < tabs.length; j++) {
+    (function (t) { t.addEventListener('click', function () { setMode(t.getAttribute('data-m')); }); })(tabs[j]);
+  }
+
+  // ---- 离线 / 识别码：本机就能定，直接写进游戏 ----
+  function doOffline() {
+    var n = String(document.getElementById('acc-nick').value || '').trim();
+    if (!n) { say('先填一个昵称'); return; }
+    accPush({ mode: 'offline', name: n.slice(0, 16), at: Date.now() });
+    close(); accRender(); if (typeof msg === 'function') msg('已登录：' + n);
+  }
+  function doCode() {
+    var raw = accNorm(document.getElementById('acc-code').value);
+    if (raw.length !== 16) { say('识别码是 16 位（4 组，每组 4 位）'); return; }
+    var nm = String(document.getElementById('acc-code-name').value || '').trim();
+    var name = nm ? nm.slice(0, 16) : ('玩家' + raw.slice(-4));
+    accPush({ mode: 'code', code: raw, name: name, at: Date.now() });
+    close(); accRender(); if (typeof msg === 'function') msg('已登录：' + name + '（识别码账户）');
+  }
+  var doBtn = document.getElementById('acc-do');
+  if (doBtn) doBtn.addEventListener('click', function () { say(''); if (mode === 'offline') doOffline(); else if (mode === 'code') doCode(); });
+
+  // ---- 微软：原生设备码流程，浏览器里输一次 ----
+  function doMs() {
+    say('');
+    if (!(window.OPCLApp && OPCLApp.msStart)) { say('网页版登录不了微软，请在 OPCL App 里点'); return; }
+    var box = document.getElementById('ms-box'); if (box) box.style.display = 'none';
+    say('正在向微软要验证码…');
+    try { OPCLApp.msStart(); } catch (e) { say('调不起登录：' + (e.message || e)); }
+  }
+  window.OPCLMS = function (o) {
+    if (!o) return;
+    if (o.stage === 'code') {
+      var box = document.getElementById('ms-box'), cc = document.getElementById('ms-code');
+      if (cc) cc.textContent = String(o.user_code || '');
+      if (box) box.style.display = '';
+      say('在浏览器里输入上面这串码，登录完这里会自动完成');
+      var op = document.getElementById('ms-open');
+      if (op) op.onclick = function () { try { OPCLApp.openUrl(o.uri || 'https://microsoft.com/link'); } catch (e) { } };
+      try { OPCLApp.openUrl(o.uri || 'https://microsoft.com/link'); } catch (e) { }
+    } else if (o.stage === 'done') {
+      accPush({ mode: 'ms', name: o.name, id: o.id, token: o.token, at: Date.now() });
+      var box2 = document.getElementById('ms-box'); if (box2) box2.style.display = 'none';
+      close(); accRender(); if (typeof msg === 'function') msg('微软账号已登录：' + o.name);
+    } else if (o.stage === 'err') {
+      say(o.msg || '登录失败');
+    }
+  };
+  var mgo = document.getElementById('ms-go'); if (mgo) mgo.addEventListener('click', doMs);
+
+  // ---- 第三方服务器：authlib 换令牌（原生）----
+  function doThird() {
+    say('');
+    var srv = String(document.getElementById('tp-server').value || '').trim();
+    var usr = String(document.getElementById('tp-user').value || '').trim();
+    var pwd = String(document.getElementById('tp-pass').value || '');
+    if (!srv) { say('先填服务器地址'); return; }
+    if (!usr) { say('填邮箱或用户名'); return; }
+    if (!pwd) { say('填密码'); return; }
+    if (!(window.OPCLApp && OPCLApp.thirdLogin)) { say('网页版登录不了第三方服务器，请在 App 里点'); return; }
+    say('正在登录服务器…');
+    try { OPCLApp.thirdLogin(srv, usr, pwd); } catch (e) { say('调不起登录：' + (e.message || e)); }
+  }
+  window.OPCLTP = function (o) {
+    if (!o) return;
+    if (o.stage === 'done') {
+      accPush({ mode: 'third', name: o.name, id: o.id, token: o.token, server: o.server, at: Date.now() });
+      var pp = document.getElementById('tp-pass'); if (pp) pp.value = '';
+      close(); accRender(); if (typeof msg === 'function') msg('第三方账号已登录：' + o.name);
+    } else {
+      say(o.msg || '登录失败');
+    }
+  };
+  var tgo = document.getElementById('tp-go'); if (tgo) tgo.addEventListener('click', doThird);
+
+  var bgo = document.getElementById('bili-go');
+  if (bgo) bgo.addEventListener('click', function () { close(); launch(); });
+
+  var out = document.getElementById('acc-out');
+  if (out) out.addEventListener('click', function () { accPush(null); accRender(); close(); if (typeof msg === 'function') msg('已退出登录'); });
+  var pb = document.getElementById('play-main');
+  if (pb) pb.addEventListener('click', function () { launch(); });
+  var lm = document.getElementById('lp-more');
+  if (lm) lm.addEventListener('click', function () { go('versions'); });
+  accRender();
+})();
+
+/* ================= 初始化 ================= *//* ================= 初始化 ================= */
+(function init(){
+  $('#set-url').value = (state.custom && state.custom.url) || '';
+  $('#set-name').value = (state.custom && state.custom.name) || '';
+  renderVersions();
+  if(!state.newtab) {}
+  var h = (location.hash || '').replace('#/', '');
+  go(views[h] ? h : 'home');
+  // 网络指示
+  var pill = $('#pill-net') || { innerHTML: '' };
+  fetch('https://api.modrinth.com/v2/search?limit=1', { method:'GET' })
+    .then(function(r){ if(r.ok){ pill.innerHTML = '<b style="color:var(--ok)">在线</b>'; } else pill.innerHTML = '<b>受限</b>'; })
+    .catch(function(){ pill.innerHTML = '<b>离线</b>'; });
+  window.addEventListener('hashchange', function(){
+    var n = (location.hash || '').replace('#/', '');
+    if(views[n]) go(n);
+  });
+})();
+
+/* ================= OPCL 2 · ZL2 外壳 ================= */
+(function(){
+  var titles={home:'游戏',versions:'版本管理',download:'下载 - 模组',convert:'模组转换',upload:'上传 · 分享',settings:'设置'};
+  window.__ztitles=titles;
+  function on(id,fn){ var e=document.getElementById(id); if(e) e.addEventListener('click',fn); }
+  function accOpen(){ var b=document.getElementById('acc-btn'); if(b) b.click(); }
+  on('z-back',function(){ go('home'); });
+  on('z-home',function(){ go('home'); });
+  on('z-dl',function(){ go('download'); });
+  on('z-set',function(){ go('settings'); });
+  on('z-acc',accOpen);
+  on('acc-open',accOpen);
+  var sh=document.getElementById('ver-sheet');
+  function closeSheet(){ if(sh) sh.classList.remove('on'); }
+  on('ver-open',function(){ if(sh) sh.classList.add('on'); });
+  on('ver-sheet-x',closeSheet);
+  on('ver-manage',function(){ closeSheet(); go('versions'); });
+  if(sh) sh.addEventListener('click',function(e){ if(e.target===sh) closeSheet(); });
+  var lv=document.getElementById('lp-vers');
+  if(lv) lv.addEventListener('click',function(e){ if(e.target.closest && e.target.closest('.vcard')) setTimeout(closeSheet,150); });
+})();
+</script>
+</body>
+</html>
